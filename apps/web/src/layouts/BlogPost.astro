@@ -1,0 +1,41 @@
+---
+import { render } from "astro:content";
+import { getTranslation, postAlternates, postLang, postSlug, type Post } from "../blog";
+import Base from "./Base.astro";
+import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+import SubscribeForm from "../components/SubscribeForm.astro";
+import { UI, blogUrl, formatDate, tagUrl } from "../i18n";
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const lang = postLang(post);
+const t = UI[lang];
+const { Content } = await render(post);
+const alternates = await postAlternates(post);
+const original = post.data.translated ? await getTranslation(post) : undefined;
+---
+
+<Base lang={lang} title={post.data.title} description={post.data.description} image={post.data.image} alternates={alternates}>
+  <article class="prose">
+    <LanguageSwitcher lang={lang} alternates={alternates} />
+    <h1>{post.data.title}</h1>
+    <p class="meta">{formatDate(lang, post.data.pubDate)}</p>
+    <ul class="tags">
+      {post.data.tags.map((tag) => <li><a href={tagUrl(lang, tag)}>#{tag}</a></li>)}
+    </ul>
+    {
+      original && (
+        <p class="translated-note">
+          {t.translatedNote}{" "}
+          <a href={blogUrl(postLang(original), postSlug(original))} hreflang={postLang(original)}>
+            {t.readOriginal}
+          </a>
+        </p>
+      )
+    }
+    <Content />
+  </article>
+  <SubscribeForm />
+</Base>

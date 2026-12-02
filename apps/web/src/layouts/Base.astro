@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import type { Alternate } from "../blog";
+import { DEFAULT_LANG, OG_LOCALES, UI, blogUrl, rssUrl, type Lang } from "../i18n";
 import { SITE } from "../site";
 
 interface Props {
@@ -7,13 +9,29 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
+  /** Page language. The site outside the blog is in English. */
+  lang?: Lang;
+  /** Versions of this page per language, for hreflang links. */
+  alternates?: Alternate[];
 }
-const { title = SITE.title, description = SITE.description, image, noindex = false } = Astro.props;
+const {
+  title = SITE.title,
+  description = SITE.description,
+  image,
+  noindex = false,
+  lang = "en",
+  alternates = [],
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const t = UI[lang];
+// x-default points to the Spanish version, the source of truth, when it exists.
+const xDefault = alternates.find((alt) => alt.lang === DEFAULT_LANG);
+// Pages are built as directories, so their canonical URLs end with a slash.
+const absolute = (href: string) => new URL(href.endsWith("/") ? href : `${href}/`, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,8 +47,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap"
     />
-    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — ${t.blogTitle}`} href={rssUrl(lang)} />
+    {
+      alternates.length > 1 &&
+        alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={absolute(alt.href)} />)
+    }
+    {alternates.length > 1 && xDefault && <link rel="alternate" hreflang="x-default" href={absolute(xDefault.href)} />}
     <meta property="og:title" content={title} />
+    <meta property="og:locale" content={OG_LOCALES[lang]} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {image && <meta property="og:image" content={image} />}
@@ -42,18 +66,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <nav aria-label="Main">
         <a class="wordmark" href="/" aria-label={`${SITE.name}, home`}>juanjo<span>.</span></a>
         <ul>
-          <li><a href="/#work">Work</a></li>
-          <li><a href="/blog">Writing</a></li>
+          <li><a href="/#work">{t.navWork}</a></li>
+          <li><a href={blogUrl(lang)}>{t.navWriting}</a></li>
           <li><a href="/#subscribe">{SITE.newsletter.name}</a></li>
-          <li><a href={SITE.linkedin}>Contact</a></li>
+          <li><a href={SITE.linkedin}>{t.navContact}</a></li>
         </ul>
       </nav>
     </header>
     <main><slot /></main>
     <footer>
       <div>
-        <p class="philosophy">Not stuck<span>.</span> Always a next step.</p>
-        <p><a href={SITE.linkedin}>LinkedIn</a> · <a href={SITE.github}>GitHub</a> · <a href="/cv.pdf">CV</a> · <a href="/rss.xml">RSS</a></p>
+        <p class="philosophy">Not stuck<span>.</span> {t.philosophy}</p>
+        <p><a href={SITE.linkedin}>LinkedIn</a> · <a href={SITE.github}>GitHub</a> · <a href="/cv.pdf">CV</a> · <a href={rssUrl(lang)}>RSS</a></p>
       </div>
     </footer>
   </body>

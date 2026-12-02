@@ -1,15 +1,15 @@
 ---
 import { Picture } from "astro:assets";
-import { getCollection } from "astro:content";
 import portrait from "../assets/juanjo-portrait.png";
 import Base from "../layouts/Base.astro";
 import PostList from "../components/PostList.astro";
 import SubscribeForm from "../components/SubscribeForm.astro";
+import { getPosts } from "../blog";
+import { blogUrl } from "../i18n";
 import { SITE } from "../site";
 
-const posts = (await getCollection("blog", ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+// The home page is in English, so it lists the English versions of the posts.
+const posts = (await getPosts("en")).slice(0, 3);
 
 // Draft proof stories; expand with details and metrics as BRAND.md section 3 evolves.
 const proof = [
@@ -61,7 +61,7 @@ const proof = [
 
   <section class="section writing" aria-labelledby="writing-title">
     <h2 id="writing-title">Latest writing</h2>
-    <PostList posts={posts} />
-    <p><a href="/blog">All writing →</a></p>
+    <PostList posts={posts} lang="en" />
+    <p><a href={blogUrl("en")}>All writing →</a></p>
   </section>
 </Base>

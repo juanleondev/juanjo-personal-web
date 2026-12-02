@@ -1,0 +1,23 @@
+---
+import { tagAlternates, type Post } from "../blog";
+import Base from "./Base.astro";
+import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+import PostList from "../components/PostList.astro";
+import { UI, blogUrl, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+  tag: string;
+  posts: Post[];
+}
+const { lang, tag, posts } = Astro.props;
+const t = UI[lang];
+const alternates = await tagAlternates(tag);
+---
+
+<Base lang={lang} title={`#${tag} — ${t.blogTitle}`} description={t.tagDescription(tag)} alternates={alternates}>
+  <LanguageSwitcher lang={lang} alternates={alternates} />
+  <h1>#{tag}</h1>
+  <PostList posts={posts} lang={lang} />
+  <p><a href={blogUrl(lang)}>{t.allPosts}</a></p>
+</Base>

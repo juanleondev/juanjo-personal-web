@@ -1,19 +1,20 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import { postSlug, type Post } from "../blog";
+import { blogUrl, formatDate, type Lang } from "../i18n";
 
 interface Props {
-  posts: CollectionEntry<"blog">[];
+  posts: Post[];
+  lang: Lang;
 }
-const { posts } = Astro.props;
-const fmt = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" });
+const { posts, lang } = Astro.props;
 ---
 
 <ul class="post-list">
   {
     posts.map((post) => (
       <li>
-        <a href={`/blog/${post.id}`}>{post.data.title}</a>
-        <p class="meta">{fmt.format(post.data.pubDate)}</p>
+        <a href={blogUrl(lang, postSlug(post))}>{post.data.title}</a>
+        <p class="meta">{formatDate(lang, post.data.pubDate)}</p>
         <p>{post.data.description}</p>
       </li>
     ))
