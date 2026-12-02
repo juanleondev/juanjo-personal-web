@@ -1,0 +1,31 @@
+---
+import type { Alternate } from "../blog";
+import { LANG_NAMES, UI, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+  alternates: Alternate[];
+}
+// Only languages that actually have this page are listed, so a post without a translation shows nothing.
+const { lang, alternates } = Astro.props;
+---
+
+{
+  alternates.length > 1 && (
+    <nav class="lang-switch" aria-label={UI[lang].language}>
+      <ul>
+        {alternates.map((alt) => (
+          <li>
+            {alt.lang === lang ? (
+              <span aria-current="page">{LANG_NAMES[alt.lang]}</span>
+            ) : (
+              <a href={alt.href} hreflang={alt.lang} lang={alt.lang}>
+                {LANG_NAMES[alt.lang]}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

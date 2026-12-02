@@ -1,16 +1,12 @@
 ---
-import { getCollection } from "astro:content";
-import Base from "../../../layouts/Base.astro";
-import PostList from "../../../components/PostList.astro";
+import { getPosts, getTags } from "../../../blog";
+import TagPage from "../../../layouts/TagPage.astro";
 
 export async function getStaticPaths() {
-  const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-  );
-  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
-  return tags.map((tag) => ({
+  const posts = await getPosts("es");
+  return getTags(posts).map((tag) => ({
     params: { tag },
-    props: { posts: posts.filter((p) => p.data.tags.includes(tag)) },
+    props: { posts: posts.filter((post) => post.data.tags.includes(tag)) },
   }));
 }
 
@@ -18,8 +14,4 @@ const { tag } = Astro.params;
 const { posts } = Astro.props;
 ---
 
-<Base title={`#${tag} — Blog`} description={`Posts tagged ${tag}.`}>
-  <h1>#{tag}</h1>
-  <PostList posts={posts} />
-  <p><a href="/blog">← All posts</a></p>
-</Base>
+<TagPage lang="es" tag={tag} posts={posts} />
